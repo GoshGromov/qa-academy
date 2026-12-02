@@ -1,0 +1,14 @@
+# личные данные и рантайм-файлы
+data/progress.json
+data/*-progress.json
+data/server.log
+data/*.log
+data/*.tmp
+
+# служебное
+__pycache__/
+*.pyc
+.DS_Store
+*.swp
+.idea/
+.vscode/
