@@ -1,0 +1,281 @@
+{
+  "datasets": {
+    "shop": {
+      "title": "Магазин инструментов",
+      "schema": "products(id, name, category, price, stock, note)\norders(id, product_id, qty, ordered_at, customer)",
+      "setup": "CREATE TABLE products(id INTEGER PRIMARY KEY, name TEXT, category TEXT, price INTEGER, stock INTEGER, note TEXT);\nCREATE TABLE orders(id INTEGER PRIMARY KEY, product_id INTEGER, qty INTEGER, ordered_at TEXT, customer TEXT);\nINSERT INTO products VALUES (1,'Иглы 1.2 мм','расходники',1800,25,NULL),(2,'Перчатки нитрил','расходники',450,200,'размер M'),(3,'Краска базилик','расходники',900,12,NULL),(4,'Прокол-машинка','оборудование',32000,3,NULL),(5,'Кресло мастера','оборудование',18000,2,'кожа'),(6,'Лампа LED','оборудование',4200,7,NULL),(7,'Салфетки','расходники',120,50,NULL),(8,'Антисептик','расходники',380,80,'5 литров'),(9,'Стерилизатор','оборудование',15500,1,NULL),(10,'Крем заживляющий','уход',650,40,NULL),(11,'Плёнка защитная','расходники',300,60,NULL),(12,'Подушка под руку','оборудование',2900,4,NULL);\nINSERT INTO orders VALUES (1,1,2,'2026-11-02','Улис'),(2,2,10,'2026-11-03','Гоша'),(3,2,5,'2026-11-05','Улис'),(4,4,1,'2026-11-07','Мастер'),(5,7,20,'2026-11-08','Гоша'),(6,10,6,'2026-11-10','Улис'),(7,1,1,'2026-11-12','Гоша'),(8,6,2,'2026-11-14','Мастер'),(9,3,3,'2026-11-16','Улис'),(10,11,15,'2026-11-18','Гоша');"
+    }
+  },
+  "tasks": [
+    {
+      "id": "select_all",
+      "level": "1 · основы",
+      "title": "Все товары",
+      "task": "Выведи все записи из таблицы products: все колонки, все строки.",
+      "dataset": "shop",
+      "expected": "SELECT * FROM products;",
+      "explanation": "SELECT * — «выбери всё». `*` означает все колонки таблицы. FROM products задаёт источник данных. Без WHERE база отдаёт каждую строку, без ORDER BY порядок не гарантирован.",
+      "hints": [
+        "Начни с SELECT и укажи, что берёшь все колонки.",
+        "Таблица называется products.",
+        "Готовый каркас: SELECT * FROM products;"
+      ]
+    },
+    {
+      "id": "select_columns",
+      "level": "1 · основы",
+      "title": "Только названия и цены",
+      "task": "Выведи только колонки name и price из products.",
+      "dataset": "shop",
+      "expected": "SELECT name, price FROM products;",
+      "explanation": "Колонки перечисляются через запятую после SELECT. Чем меньше колонок — тем меньше данных гонять по сети: `SELECT *` в реальном коде почти всегда лишний.",
+      "hints": [
+        "Перечисли две колонки через запятую.",
+        "Порядок колонок в SELECT задаёт порядок в результате.",
+        "SELECT name, price FROM products;"
+      ]
+    },
+    {
+      "id": "where_simple",
+      "level": "1 · основы",
+      "title": "Всё, что дороже 1000",
+      "task": "Выведи name и price товаров, у которых цена больше 1000.",
+      "dataset": "shop",
+      "expected": "SELECT name, price FROM products WHERE price > 1000;",
+      "explanation": "WHERE фильтрует строки до вывода. Операторы сравнения: =, <>, >, >=, <, <=. Строгое `>` не включает ровно 1000 — для «от 1000» нужно `>=`.",
+      "hints": [
+        "Фильтр ставится после FROM.",
+        "Ключевое слово — WHERE, условие price > 1000.",
+        "SELECT name, price FROM products WHERE price > 1000;"
+      ]
+    },
+    {
+      "id": "where_text",
+      "level": "1 · основы",
+      "title": "Только расходники",
+      "task": "Выведи name и stock всех товаров категории «расходники».",
+      "dataset": "shop",
+      "expected": "SELECT name, stock FROM products WHERE category = 'расходники';",
+      "explanation": "Строки в SQL пишутся в одинарных кавычках. Двойные кавычки в SQLite работают как имена колонок, поэтому `\"расходники\"` — ошибка смысла, а не строки.",
+      "hints": [
+        "Сравнение текста — тоже через WHERE, но значение в кавычках.",
+        "Кавычки одинарные: 'расходники'.",
+        "SELECT name, stock FROM products WHERE category = 'расходники';"
+      ]
+    },
+    {
+      "id": "order_limit",
+      "level": "2 · сортировка",
+      "title": "Три самых дорогих",
+      "task": "Выведи name и price трёх самых дорогих товаров, начиная с самого дорогого.",
+      "dataset": "shop",
+      "ordered": true,
+      "expected": "SELECT name, price FROM products ORDER BY price DESC LIMIT 3;",
+      "explanation": "ORDER BY сортирует (ASC по умолчанию, DESC — по убыванию). LIMIT обрезает результат сверху. Комбинация «сортировка + лимит» — стандартный способ получить топ-N.",
+      "hints": [
+        "Нужна сортировка по убыванию цены.",
+        "ORDER BY price DESC, затем ограничь число строк.",
+        "SELECT name, price FROM products ORDER BY price DESC LIMIT 3;"
+      ]
+    },
+    {
+      "id": "where_and",
+      "level": "2 · сортировка",
+      "title": "Дешёвое оборудование",
+      "task": "Выведи name, category, price товаров категории «оборудование» с ценой до 5000 включительно.",
+      "dataset": "shop",
+      "expected": "SELECT name, category, price FROM products WHERE category = 'оборудование' AND price <= 5000;",
+      "explanation": "Несколько условий соединяются AND (все должны быть верны) или OR (достаточно одного). Скобки нужны, когда смешиваешь AND и OR — иначе приоритет операторов удивит.",
+      "hints": [
+        "Два условия одновременно — через AND.",
+        "«До 5000 включительно» — это <=, а не <.",
+        "SELECT name, category, price FROM products WHERE category = 'оборудование' AND price <= 5000;"
+      ]
+    },
+    {
+      "id": "like",
+      "level": "2 · сортировка",
+      "title": "Поиск по названию",
+      "task": "Выведи name и price товаров, в названии которых есть слово «Плёнка» (регистр не важен).",
+      "dataset": "shop",
+      "expected": "SELECT name, price FROM products WHERE name LIKE '%плёнка%';",
+      "explanation": "LIKE ищет по шаблону: `%` — любое число символов, `_` — ровно один. В SQLite LIKE по умолчанию не чувствителен к регистру для латиницы; для кириллицы надёжнее привести обе стороны через LOWER().",
+      "hints": [
+        "Шаблон поиска задаётся через LIKE.",
+        "Знак % означает «что угодно до и после».",
+        "SELECT name, price FROM products WHERE name LIKE '%плёнка%';"
+      ]
+    },
+    {
+      "id": "between",
+      "level": "2 · сортировка",
+      "title": "Ценовой диапазон",
+      "task": "Выведи name и price товаров с ценой от 380 до 4200 включительно.",
+      "dataset": "shop",
+      "expected": "SELECT name, price FROM products WHERE price BETWEEN 380 AND 4200;",
+      "explanation": "BETWEEN a AND b включает обе границы (эквивалент `price >= 380 AND price <= 4200`). Работает и для дат, если они хранятся в формате YYYY-MM-DD.",
+      "hints": [
+        "Есть оператор для диапазона — BETWEEN.",
+        "Границы включаются автоматически.",
+        "SELECT name, price FROM products WHERE price BETWEEN 380 AND 4200;"
+      ]
+    },
+    {
+      "id": "is_null",
+      "level": "2 · сортировка",
+      "title": "Товары без примечания",
+      "task": "Выведи name товаров, у которых колонка note пустая (NULL).",
+      "dataset": "shop",
+      "expected": "SELECT name FROM products WHERE note IS NULL;",
+      "explanation": "NULL — это «неизвестно», а не «пусто». Поэтому `note = NULL` никогда не истинно: сравнение с NULL даёт NULL. Для проверки используют IS NULL и IS NOT NULL.",
+      "hints": [
+        "Сравнение через = с NULL не работает.",
+        "Есть специальный оператор IS NULL.",
+        "SELECT name FROM products WHERE note IS NULL;"
+      ]
+    },
+    {
+      "id": "count",
+      "level": "3 · агрегаты",
+      "title": "Сколько всего позиций",
+      "task": "Выведи общее число строк в таблице products одним числом.",
+      "dataset": "shop",
+      "expected": "SELECT COUNT(*) FROM products;",
+      "explanation": "Агрегатная функция COUNT(*) считает строки. COUNT(note) считал бы только НЕ NULL значения — разница важна: COUNT(*) всегда равен числу строк.",
+      "hints": [
+        "Нужна агрегатная функция подсчёта.",
+        "Она называется COUNT.",
+        "SELECT COUNT(*) FROM products;"
+      ]
+    },
+    {
+      "id": "aggregates",
+      "level": "3 · агрегаты",
+      "title": "Сумма, среднее, максимум",
+      "task": "Выведи сумму, среднее (округли до 1 знака функцией ROUND), минимум и максимум цены по всей таблице products.",
+      "dataset": "shop",
+      "expected": "SELECT SUM(price), ROUND(AVG(price),1), MIN(price), MAX(price) FROM products;",
+      "explanation": "SUM, AVG, MIN, MAX работают по колонке и сворачивают все строки в одно значение. ROUND(x, 1) округляет — полезно, потому что AVG возвращает дробь с длинным хвостом.",
+      "hints": [
+        "Четыре функции перечисляются в одном SELECT через запятую.",
+        "Среднее — AVG, оберни его в ROUND(..., 1).",
+        "SELECT SUM(price), ROUND(AVG(price),1), MIN(price), MAX(price) FROM products;"
+      ]
+    },
+    {
+      "id": "group_by",
+      "level": "3 · агрегаты",
+      "title": "Товаров в каждой категории",
+      "task": "Выведи категорию и количество товаров в ней, отсортировав по убыванию количества.",
+      "dataset": "shop",
+      "ordered": true,
+      "expected": "SELECT category, COUNT(*) FROM products GROUP BY category ORDER BY COUNT(*) DESC;",
+      "explanation": "GROUP BY разбивает строки на группы по значению колонки, и агрегат считается внутри каждой группы. В SELECT можно указывать только колонки из GROUP BY и агрегаты.",
+      "hints": [
+        "Сгруппируй строки по category.",
+        "COUNT(*) посчитает строки внутри каждой группы.",
+        "SELECT category, COUNT(*) FROM products GROUP BY category ORDER BY COUNT(*) DESC;"
+      ]
+    },
+    {
+      "id": "group_sum",
+      "level": "3 · агрегаты",
+      "title": "Стоимость склада по категориям",
+      "task": "Выведи категорию и суммарную стоимость остатка (price * stock) по каждой категории.",
+      "dataset": "shop",
+      "expected": "SELECT category, SUM(price * stock) FROM products GROUP BY category;",
+      "explanation": "Внутри SUM может стоять выражение: SUM(price * stock) сначала умножает цену на количество в каждой строке, потом суммирует по группе. Так считают «деньги на полке».",
+      "hints": [
+        "Сначала нужно произведение колонок, потом сумма.",
+        "SUM(price * stock) — выражение допустимо внутри агрегата.",
+        "SELECT category, SUM(price * stock) FROM products GROUP BY category;"
+      ]
+    },
+    {
+      "id": "having",
+      "level": "4 · группировка",
+      "title": "Категории с большим складом",
+      "task": "Выведи категории, в которых суммарная стоимость остатка больше 100000.",
+      "dataset": "shop",
+      "expected": "SELECT category FROM products GROUP BY category HAVING SUM(price * stock) > 100000;",
+      "explanation": "HAVING фильтрует группы после группировки, WHERE — строки до неё. Поэтому условие на агрегат (SUM, COUNT) пишется в HAVING, а на отдельную строку — в WHERE.",
+      "hints": [
+        "Условие применяется к результату агрегата, значит нужен HAVING.",
+        "HAVING ставится после GROUP BY.",
+        "SELECT category FROM products GROUP BY category HAVING SUM(price * stock) > 100000;"
+      ]
+    },
+    {
+      "id": "join_basic",
+      "level": "4 · группировка",
+      "title": "Заказы с названиями",
+      "task": "Выведи customer, название товара и qty из таблицы orders, подставив название из products.",
+      "dataset": "shop",
+      "expected": "SELECT o.customer, p.name, o.qty FROM orders o JOIN products p ON p.id = o.product_id;",
+      "explanation": "JOIN соединяет строки двух таблиц по условию ON. Алиасы (o, p) сокращают запись и снимают неоднозначность одноимённых колонок: `p.name` — из products, `o.customer` — из orders.",
+      "hints": [
+        "Нужны обе таблицы в FROM — через JOIN.",
+        "Условие связи: orders.product_id = products.id.",
+        "SELECT o.customer, p.name, o.qty FROM orders o JOIN products p ON p.id = o.product_id;"
+      ]
+    },
+    {
+      "id": "join_group",
+      "level": "4 · группировка",
+      "title": "Выручка по категориям",
+      "task": "Выведи категорию и суммарную выручку (qty * price) по всем заказам, по убыванию выручки.",
+      "dataset": "shop",
+      "ordered": true,
+      "expected": "SELECT p.category, SUM(o.qty * p.price) FROM orders o JOIN products p ON p.id = o.product_id GROUP BY p.category ORDER BY SUM(o.qty * p.price) DESC;",
+      "explanation": "JOIN + GROUP BY — рабочая лошадка аналитики: сначала соединяем заказы с товарами, затем группируем по категории и суммируем деньги. Агрегат может ссылаться на колонки обеих таблиц.",
+      "hints": [
+        "Сначала соедини orders и products по product_id.",
+        "Потом GROUP BY по категории товара.",
+        "SELECT p.category, SUM(o.qty * p.price) FROM orders o JOIN products p ON p.id = o.product_id GROUP BY p.category ORDER BY SUM(o.qty * p.price) DESC;"
+      ]
+    },
+    {
+      "id": "distinct",
+      "level": "4 · группировка",
+      "title": "Кто заказывал",
+      "task": "Выведи список уникальных имён покупателей (customer) без повторов, по алфавиту.",
+      "dataset": "shop",
+      "ordered": true,
+      "expected": "SELECT DISTINCT customer FROM orders ORDER BY customer;",
+      "explanation": "DISTINCT убирает дубли строк в результате. Альтернатива — GROUP BY по той же колонке; DISTINCT читается проще, когда нужна просто уникальность.",
+      "hints": [
+        "Есть ключевое слово, убирающее повторы.",
+        "DISTINCT ставится сразу после SELECT.",
+        "SELECT DISTINCT customer FROM orders ORDER BY customer;"
+      ]
+    },
+    {
+      "id": "subquery",
+      "level": "5 · подзапросы",
+      "title": "Дороже среднего",
+      "task": "Выведи name и price товаров, цена которых выше средней цены по всей таблице.",
+      "dataset": "shop",
+      "expected": "SELECT name, price FROM products WHERE price > (SELECT AVG(price) FROM products);",
+      "explanation": "Подзапрос в скобках выполняется первым и возвращает одно значение (скаляр). Его можно подставить в WHERE как обычное число — код остаётся читаемым и не требует двух отдельных запросов.",
+      "hints": [
+        "Сначала нужен средний чек по всей таблице.",
+        "Вложи (SELECT AVG(price) FROM products) внутрь условия.",
+        "SELECT name, price FROM products WHERE price > (SELECT AVG(price) FROM products);"
+      ]
+    },
+    {
+      "id": "left_join",
+      "level": "5 · подзапросы",
+      "title": "Что ни разу не заказывали",
+      "task": "Выведи name товаров, на которые нет ни одного заказа.",
+      "dataset": "shop",
+      "expected": "SELECT p.name FROM products p LEFT JOIN orders o ON o.product_id = p.id WHERE o.id IS NULL;",
+      "explanation": "LEFT JOIN оставляет все строки левой таблицы, а для «не нашлось пары» подставляет NULL. Условие `o.id IS NULL` и есть «товар без заказов». Внутренний JOIN такие строки просто выбросил бы.",
+      "hints": [
+        "Нужен JOIN, который не теряет товары без заказов.",
+        "После LEFT JOIN ищи строки, где ключ правой таблицы пуст.",
+        "SELECT p.name FROM products p LEFT JOIN orders o ON o.product_id = p.id WHERE o.id IS NULL;"
+      ]
+    }
+  ]
+}

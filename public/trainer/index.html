@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0e1016">
+<title>SQL-тренажёр — QA-Академия</title>
+<link rel="stylesheet" href="/trainer/style.css">
+<style>
+  .backhome{display:inline-flex;align-items:center;gap:8px;color:#93a0b8;font-size:14px;
+    margin:14px 16px 0;text-decoration:none}
+  .backhome:hover{color:#e8ecf4}
+</style>
+</head>
+<body>
+<a class="backhome" href="/">← в QA-Академию</a>
+<header id="top">
+  <div class="brand">
+    <a href="/trainer/" class="logo">SQL</a>
+    <div class="brand-text">
+      <b>Тренажёр по SQL</b>
+      <span id="progress-label">загрузка…</span>
+    </div>
+  </div>
+  <div class="bar"><i id="progress-bar" style="width:0%"></i></div>
+</header>
+<main id="app"></main>
+<script src="/trainer/app.js"></script>
+</body>
+</html>
